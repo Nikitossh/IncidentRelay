@@ -1664,6 +1664,7 @@ function refreshRotations(doneCallback) {
         rotationsCache = rotations;
 
         renderRotationsSummary(rotationsCache);
+        loadShiftSources(rotationsCache);
 
         const memberSelect = $("#member-rotation");
         const overrideSelect = $("#override-rotation");
@@ -2535,3 +2536,76 @@ $(document).on("keydown", function (event) {
         closeRotationOverridesModal();
     }
 });
+
+
+// Attendance is intentionally independent from the paging calendar.
+let shiftExercise = [];
+let shiftRequest = 0;
+
+function shiftLabel(key) {
+    return i18n.t("rotations.shift." + key);
+}
+
+function loadShiftSources(rotations) {
+    const source = $("#shift-source");
+    if (!source.length) return;
+    const previous = source.val();
+    const ids = source.attr("data-live").split(",");
+    source.empty();
+    if (source.attr("data-preview") === "1") {
+        source.append(new Option(shiftLabel("demo"), "demo"));
+    }
+    rotations.filter(r => ids.includes(String(r.id))).forEach(r => source.append(new Option(r.name, r.id)));
+    if (previous && [...source[0].options].some(o => o.value === previous)) source.val(previous);
+    source.off("change.shift").on("change.shift", () => refreshShift());
+    refreshShift();
+}
+
+function refreshShift(command) {
+    const id = $("#shift-source").val();
+    const requestId = ++shiftRequest;
+    const demo = id === "demo";
+    const status = $("#shift-status").empty();
+    const buttons = $("#shift-actions").empty();
+    const history = $("#shift-history").empty();
+    if (!id) return;
+    const actions = command ? shiftExercise.concat(command.action) : shiftExercise;
+    const url = demo ? "/api/rotations/shift-preview" : "/api/rotations/" + id + "/attendance";
+    const payload = demo ? {actions: actions} : command;
+    function button(key, handler) {
+        $("<button>", {type: "button", class: "btn"}).text(shiftLabel(key)).on("click", handler).appendTo(buttons);
+    }
+    function reload() {
+        if (demo) shiftExercise = [];
+        refreshShift();
+    }
+    apiRequest(payload ? "POST" : "GET", url, payload, function (data) {
+        if (requestId !== shiftRequest) return;
+        if (demo) shiftExercise = actions;
+        button(demo ? "reset" : "refresh", reload);
+        if (data.active === false) {
+            status.text(shiftLabel("closed"));
+            return;
+        }
+        const person = uid => uid ? data.people[uid] || "#" + uid : "-";
+        function line(label, value) {
+            $("<div>").append($("<strong>").text(shiftLabel(label) + " "), document.createTextNode(value)).appendTo(status);
+        }
+        ["planned", "expected", "owner", "relief", "offer", "actor"].forEach(key => line(key, person(data[key])));
+        if (data.offer) line(data.kind, Math.ceil((data.expires - data.now) / 60) + " min");
+        line("remaining", Math.ceil((data.end - data.now) / 60) + " min");
+        if (data.sos != null) line("sos", shiftLabel("recorded"));
+        const targets = $("<select>").attr("aria-label", shiftLabel("offer"));
+        (data.targets || []).forEach(uid => targets.append(new Option(person(uid), uid)));
+        if (!demo && data.actions.includes("cover") && data.targets.length) buttons.append(targets);
+        data.actions.forEach(action => {
+            if (!demo && ["cover", "handover"].includes(action) && !data.targets.length) return;
+            button(action, () => refreshShift({revision: data.revision, action: action, target: Number(targets.val())}));
+        });
+        data.history.forEach(([uid, action]) => $("<li>").text(person(uid) + " - " + shiftLabel(action)).appendTo(history));
+    }, function (xhr) {
+        if (requestId !== shiftRequest) return;
+        button(demo ? "reset" : "refresh", reload);
+        showApiError(xhr);
+    });
+}

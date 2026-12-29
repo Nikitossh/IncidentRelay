@@ -4638,3 +4638,18 @@ class ChangeIncidentLink(BaseModel):
             (("change", "incident"), True),
             (("incident", "removed_at"), False),
         )
+
+
+class ShiftEvent(BaseModel):
+    """Append-only confirmation history. A unique version elects one winner."""
+
+    occurrence = CharField()
+    version = IntegerField()
+    actor_id = IntegerField()
+    action = CharField()
+    target_id = IntegerField(null=True)
+    snapshot = TextField()
+    created_at = DateTimeField(default=utc_now)
+
+    class Meta:
+        indexes = ((("occurrence", "version"), True),)

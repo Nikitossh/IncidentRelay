@@ -1049,3 +1049,46 @@ def replace_rotation_layer_restrictions(layer_id):
         serialize_rotation_layer_restriction(item)
         for item in restrictions
     ])
+
+
+@rotations_bp.post("/shift-preview")
+def shift_preview():
+    """Simulate a shift without modifying live coverage."""
+    from app.services import shift_management as shifts
+    from app.services.rbac import current_user
+
+    if not current_user() or not shifts.policy().get("preview"):
+        return _not_found("Preview")
+    data = request.get_json(silent=True)
+    try:
+        return jsonify(shifts.preview(data.get("actions", []) if isinstance(data, dict) else []))
+    except shifts.Conflict:
+        return make_error_response("conflict", "Reset the exercise.", 409)
+
+
+@rotations_bp.route("/<int:rotation_id>/attendance", methods=["GET", "POST"])
+def shift_attendance(rotation_id):
+    """Report confirmed duty separately from effective alert routing."""
+    from app.services import shift_management as shifts
+    from app.services.rbac import current_api_token, current_user
+
+    rotation, error = _require_rotation_read(rotation_id)
+    if error:
+        return error
+    command = None
+    if request.method == "POST":
+        command = request.get_json(silent=True)
+        if current_api_token() or not isinstance(command, dict):
+            return make_error_response("forbidden", "Interactive session required.", 403)
+    try:
+        if command is None:
+            return jsonify(shifts.attendance(rotation, current_user(), utc_now()))
+        from app.modules.db.transactions import lock_row, write_transaction
+
+        with write_transaction():
+            locked = lock_row(Rotation.select().where(Rotation.id == rotation_id))
+            if not locked or locked.deleted or locked.team_id != rotation.team_id:
+                raise shifts.Conflict
+            return jsonify(shifts.attendance(locked, current_user(), utc_now(), command))
+    except shifts.Conflict:
+        return make_error_response("conflict", "Refresh shift status.", 409)

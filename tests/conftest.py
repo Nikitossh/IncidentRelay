@@ -23,6 +23,7 @@ from app.services.alerts.review_policy import ClassificationRequired  # noqa: E4
 from tests.factories import create_user  # noqa: E402
 from app.modules.db.migrations import migrate  # noqa: E402
 from app.modules.db.models import (  # noqa: E402
+    ShiftEvent,
     DirectorySyncBinding,
     DirectorySyncCurrent,
     DirectorySyncShift,
@@ -147,6 +148,7 @@ from app.modules.db.models import (  # noqa: E402
 
 
 CLEANUP_MODELS = [
+    ShiftEvent,
     IncidentMerge,
     MaxCommentDelivery,
     MaxBotUpdate,

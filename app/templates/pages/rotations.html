@@ -1,4 +1,21 @@
 <div class="first-div-page-layout page-stack">
+  {% if shift_policy %}
+  <section class="summary-card">
+    <div class="page-stack">
+      <strong>{{ _('rotations.shift.title') }}</strong>
+      <div class="summary-hint">{{ _('rotations.shift.note') }}</div>
+      <select id="shift-source" data-preview="{{ 1 if shift_policy.preview else 0 }}"
+              data-live="{{ (shift_policy.rotations or {}).keys()|list|join(',') }}"
+              aria-label="{{ _('rotations.shift.title') }}"></select>
+      <div id="shift-status" aria-live="polite"></div>
+      <div id="shift-actions"></div>
+      <details>
+        <summary>{{ _('rotations.shift.history') }}</summary>
+        <ol id="shift-history"></ol>
+      </details>
+    </div>
+  </section>
+  {% endif %}
   <div class="summary-grid">
     <div class="summary-card summary-primary">
       <div class="summary-icon">↻</div>
