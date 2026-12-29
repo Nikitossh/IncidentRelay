@@ -53,3 +53,19 @@ a five-minute cooldown. A missed weekend check-in escalates at 10:30 and
 12:30, weekdays at 09:10. The optional backup checks in one minute after
 the first warning. The evening backup covers immediately. Friday includes
 the weekend forecast. The daily handover preview appears at 17:30.
+
+## Server practice mailbox
+
+A dedicated active team with slug `sre-lab`, preview enabled and a roster of
+explicitly configured rotation IDs enables the shared exercise mailbox.
+Only team readers can see it. Responders can post a simulated P1 once per
+minute. Messages use fictitious aliases in the database, never provider APIs.
+The scheduler checks Moscow-time rotations every minute. A missing check-in
+sends an exercise message to the manager and scheduled secondary. Weekend
+escalation includes the infrastructure lead. The mailbox shows 60 recent
+events, shared by team members. Refresh to see updates.
+
+Use the actual rotation selector to check in, offer or accept cover, hand over
+or return. Calendar overrides control scheduled lunch relief. A manual cover
+takes precedence for simulated P1. The browser time slider remains a separate
+private rehearsal and never edits the shared calendar.

@@ -1092,3 +1092,21 @@ def shift_attendance(rotation_id):
             return jsonify(shifts.attendance(locked, current_user(), utc_now(), command))
     except shifts.Conflict:
         return make_error_response("conflict", "Refresh shift status.", 409)
+
+
+@rotations_bp.route("/shift-mailbox", methods=["GET", "POST"])
+def shift_mailbox():
+    """Read shared practice deliveries or route one simulated P1 per minute."""
+    from app.services import shift_lab
+    from app.services.rbac import can_respond_team, current_api_token, current_user
+
+    team = shift_lab.lab_team()
+    if not team or not current_user() or current_api_token():
+        return _not_found("Mailbox")
+    error = require_team_read(team.id)
+    if error:
+        return error
+    test = request.method == "POST"
+    if test and (not request.is_json or not can_respond_team(current_user(), team.id)):
+        return make_error_response("forbidden", "Responder role required.", 403)
+    return jsonify(shift_lab.mailbox(team, current_user(), test))

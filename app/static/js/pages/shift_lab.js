@@ -227,3 +227,32 @@ if (typeof document !== "undefined") $(function () {
     }
     render();
 });
+
+// The server mailbox is separate from the local time-travel exercise.
+if (typeof document !== "undefined") $(function () {
+    const lab = $("#sre-lab");
+    if (!lab.length) return;
+    const panel = $("<section>", {class:"page-stack", id:"sre-mailbox"}).insertBefore(lab).hide();
+    const label = key => i18n.t("rotations.lab." + key);
+    function load(test) {
+        apiRequest(test ? "POST" : "GET", "/api/rotations/shift-mailbox", test ? {} : undefined, data => {
+            if (!Object.keys(data.people).length) return;
+            panel.empty().show();
+            $("<strong>").text("SRE Lab / IncidentRelay / " + label("log")).appendTo(panel);
+            $("<div>").text(label("primary")+" / "+(data.people[data.current]?.name || label("empty"))).appendTo(panel);
+            const buttons = $("<div>").appendTo(panel);
+            $("<button>", {type:"button",class:"btn"}).text(shiftLabel("refresh")).on("click",()=>load(false)).appendTo(buttons);
+            $("<button>", {type:"button",class:"btn"}).text(label("alert")+" / IncidentRelay").on("click",()=>load(true)).appendTo(buttons);
+            const directory = $("<details>").appendTo(panel);
+            $("<summary>").text(label("directory")+" / IncidentRelay").appendTo(directory);
+            Object.values(data.people).forEach(u=>$("<div>").text([u.name,u.login,u.tg,u.slack].join(" / ")).appendTo(directory));
+            const log = $("<div>").css({maxHeight:"220px",overflow:"auto"}).appendTo(panel);
+            data.messages.forEach(m=>{
+                const at = new Date(m.at).toLocaleString(document.documentElement.lang || "en",{timeZone:"Europe/Moscow"});
+                const key = ["cover","cancel","handover"].includes(m.key) ? shiftLabel(m.key) : label(m.key);
+                $("<div>").text([at+" MSK",key,m.detail,m.addresses.join(", ")].join(" / ")).appendTo(log);
+            });
+        }, xhr=>{if(test) showApiError(xhr);});
+    }
+    load(false);
+});

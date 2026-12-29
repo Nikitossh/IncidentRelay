@@ -724,6 +724,11 @@ def start_scheduler():
         return _scheduler
 
     _scheduler = BackgroundScheduler()
+    from app.services.shift_lab import job as shift_lab_job
+    from app.services.shift_management import policy
+    if policy().get("preview") and policy().get("rotations"):
+        _scheduler.add_job(shift_lab_job, "interval", seconds=60, id="shift_lab",
+                           max_instances=1, coalesce=True, next_run_time=datetime.now(timezone.utc))
     _scheduler.add_job(directory_sync_job, "interval", seconds=5, id="directory_sync_job",
                        max_instances=1, coalesce=True, next_run_time=datetime.now(timezone.utc))
     _scheduler.add_job(directory_sync_job, "interval", seconds=5, id="directory_sync_current_job",
