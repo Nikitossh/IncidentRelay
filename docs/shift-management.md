@@ -32,3 +32,24 @@ Changing a window or role starts a separate history. Review active shifts before
 
 Attendance does not change paging, open incidents or permissions.
 SOS records a marker only. There are no chat deliveries or automatic missed-shift alerts.
+
+## Five-person SRE exercise
+
+With preview enabled, open Rotations and choose a date in the practice week.
+The five fictional responders rotate by calendar day in Moscow time.
+Their Telegram and Slack aliases are labels only. No provider, user account,
+credential, live schedule or incident is involved. Per-date changes and channel
+filters stay in this browser. Reset day restores the generated roster.
+
+Weekdays run from 09:00 to 18:00 with a one-hour break starting between
+12:00 and 14:00. A partner takes coverage. A third responder covers 18:00
+to 19:00 with a fourth in reserve. Weekend duty is 10:00 to 19:00 with
+no active responder during 13:00 to 14:00. Use the weekend switch for holidays.
+Assigning a person to a different role swaps the two positions.
+
+Move the clock or click an event. Test P1 targets the active responder, or
+the team and manager when uncovered. SOS alerts the team and manager with
+a five-minute cooldown. A missed weekend check-in escalates at 10:30 and
+12:30, weekdays at 09:10. The optional backup checks in one minute after
+the first warning. The evening backup covers immediately. Friday includes
+the weekend forecast. The daily handover preview appears at 17:30.
