@@ -28,7 +28,7 @@
   {% if shift_policy and shift_policy.preview %}
   <details>
     <summary>{{ _('rotations.lab.title') }}</summary>
-    <section id="sre-lab"></section>
+    <section id="sre-lab" data-roster='{{ training_roster|tojson }}' ></section>
   </details>
   {% endif %}
   <div class="summary-grid">

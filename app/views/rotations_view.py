@@ -1051,21 +1051,6 @@ def replace_rotation_layer_restrictions(layer_id):
     ])
 
 
-@rotations_bp.post("/shift-preview")
-def shift_preview():
-    """Simulate a shift without modifying live coverage."""
-    from app.services import shift_management as shifts
-    from app.services.rbac import current_user
-
-    if not current_user() or not shifts.policy().get("preview"):
-        return _not_found("Preview")
-    data = request.get_json(silent=True)
-    try:
-        return jsonify(shifts.preview(data.get("actions", []) if isinstance(data, dict) else []))
-    except shifts.Conflict:
-        return make_error_response("conflict", "Reset the exercise.", 409)
-
-
 @rotations_bp.route("/<int:rotation_id>/attendance", methods=["GET", "POST"])
 def shift_attendance(rotation_id):
     """Report confirmed duty separately from effective alert routing."""

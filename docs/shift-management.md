@@ -56,7 +56,7 @@ the weekend forecast. The daily handover preview appears at 17:30.
 
 ## Server practice mailbox
 
-A dedicated active team with slug `sre-lab`, preview enabled and a roster of
+A dedicated active team with slug `sre`, preview enabled and a roster of
 explicitly configured rotation IDs enables the shared exercise mailbox.
 Only team readers can see it. Responders can post a simulated P1 once per
 minute. Messages use fictitious aliases in the database, never provider APIs.
@@ -69,3 +69,13 @@ Use the actual rotation selector to check in, offer or accept cover, hand over
 or return. Calendar overrides control scheduled lunch relief. A manual cover
 takes precedence for simulated P1. The browser time slider remains a separate
 private rehearsal and never edits the shared calendar.
+
+## Rebuilding the training team
+
+The shared roster lives in app/services/sre_roster.json. It contains five
+responders in calendar order and one manager outside the rotation.
+Call app.services.sre_seed.seed(owner, passwords, today) inside a transaction
+on an empty SRE namespace. Supply credentials from a secret manager, keyed
+by login. Apply the returned policy to both web and scheduler. The initializer
+does not delete an existing team. Call extend(team, today) daily to maintain
+the six-week coverage horizon.

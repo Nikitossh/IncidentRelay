@@ -35,7 +35,6 @@
   "rotations.shift.title": "值班确认",
   "rotations.shift.note": "仅观察。告警路由不变。SOS 仅记录，不发送消息。",
   "rotations.shift.history": "操作记录",
-  "rotations.shift.demo": "与 Alex 和 Sam 演练",
   "rotations.shift.reset": "重置",
   "rotations.shift.refresh": "刷新",
   "rotations.shift.closed": "非值班时间",

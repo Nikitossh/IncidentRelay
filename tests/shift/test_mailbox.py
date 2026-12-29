@@ -8,7 +8,7 @@ from tests.factories import create_group, create_team, create_user, add_user_to_
 
 def test_private_mailbox(client, monkeypatch):
     group = create_group()
-    team = create_team(group, slug="sre-lab")
+    team = create_team(group, slug="sre")
     user = create_user(group=group)
     add_user_to_team(team, user, role="responder")
     rotation = create_rotation(team, users=[user], start_at=datetime(2026, 12, 21, 9))
@@ -30,3 +30,21 @@ def test_private_mailbox(client, monkeypatch):
     response = client.post(url, json={}, headers=headers(user))
     assert response.status_code == 200
     assert any(m["key"] == "alert" for m in response.json["messages"])
+
+
+def test_sre_seed(db):
+    from app.services.sre_seed import ROSTER, seed, extend
+    from app.modules.db.models import RotationOverride, Rotation
+    from app.services.oncall import get_current_oncall_user
+
+    today = datetime(2026, 12, 29).date()
+    with db.atomic() as tx:
+        team, config = seed(create_user(), {p["login"]: "test-only" for p in ROSTER}, today)
+        assert len(config["rotations"]) == 3
+        assert extend(team, today) == 0
+        assert RotationOverride.select().join(Rotation).where(Rotation.team == team).count() == 30
+        assert ["".join(w[0] for w in r["name"].split()) for r in ROSTER] == [
+            "ЛУ", "ИГ", "ТЛ", "РМ", "НЮ", "ИЕ"]
+        day = Rotation.get_by_id(int(next(iter(config["rotations"]))))
+        assert get_current_oncall_user(day, datetime(2026, 12, 30, 9, 15)).username == "sre-rm"
+        tx.rollback()

@@ -2557,7 +2557,7 @@ function loadShiftSources(rotations) {
     live.forEach(r => source.append(new Option(r.name, r.id)));
     const selected = live.find(r => String(r.id) === previous) || live.find(r => r.current_oncall);
     if (selected) source.val(selected.id);
-    const team = live.find(r => r.team_slug === "sre-lab");
+    const team = live.find(r => r.team_slug === "sre");
     $("#sre-calendar").prop("hidden", !team);
     if (team) loadDutyWeek(team.team_id, rotations);
     source.off("change.shift").on("change.shift", () => refreshShift());

@@ -35,7 +35,6 @@
   "rotations.shift.title": "Подтверждение дежурства",
   "rotations.shift.note": "Режим наблюдения. Маршрут оповещений прежний. SOS только ставит отметку, сообщения не отправляются.",
   "rotations.shift.history": "История действий",
-  "rotations.shift.demo": "Тренировка с Alex и Sam",
   "rotations.shift.reset": "Начать заново",
   "rotations.shift.refresh": "Обновить",
   "rotations.shift.closed": "Вне смены",

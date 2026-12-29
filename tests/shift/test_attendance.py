@@ -8,32 +8,23 @@ from app.services import shift_management as shifts
 from tests.factories import add_user_to_team, create_group, create_rotation, create_team, create_user
 
 
-def test_preview(client, admin_headers, monkeypatch):
-    url = "/api/rotations/shift-preview"
-    assert client.post(url, headers=admin_headers, json={}).status_code == 404
-    monkeypatch.setenv("INCIDENTRELAY_SHIFT_POLICY", '{"preview":true}')
-    page = client.get("/rotations", headers=admin_headers)
-    assert page.status_code == 200 and b'id="shift-source"' in page.data
-    actions = ["confirm", "cover", "accept", "return", "handover", "accept"]
-    response = client.post(url, headers=admin_headers, json={"actions": actions})
-    assert response.status_code == 200
-    assert response.json["owner"] == 2
-    assert not ShiftEvent.select().exists()
-
-
 def test_expiry_and_sos():
-    state = shifts.preview(["confirm", "sos", "cover", "wait"])
-    assert state["offer"] is None and state["owner"] == 1
+    people = [1, 2]
+    def apply(state, action, actor=1, now=0):
+        return shifts.transition(state, actor, 1, action, 2, people, now, 32400)
+    state = apply(apply(shifts.initial(), "confirm"), "sos")
     with pytest.raises(shifts.Conflict):
-        shifts.preview(["confirm", "sos", "sos"])
+        apply(state, "sos")
+    pending = apply(state, "handover")
     with pytest.raises(shifts.Conflict):
-        shifts.preview(["confirm", "handover", "wait", "accept"])
+        apply(pending, "accept", 2, 1800)
+    assert apply(pending, "accept", 2, 1799)["owner"] == 2
 
 
 def test_lifecycle(db, monkeypatch):
     group = create_group()
     team = create_team(group)
-    a, b, viewer = [create_user(username=name, group=group) for name in ("alex", "sam", "reader")]
+    a, b, viewer = [create_user(username=name, group=group) for name in ("primary-user", "cover-user", "reader")]
     for person in (a, b, viewer):
         add_user_to_team(team, person, role="viewer" if person == viewer else "responder")
     at = datetime(2026, 12, 28, 9)

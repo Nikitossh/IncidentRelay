@@ -35,7 +35,6 @@
   "rotations.shift.title": "Asistencia al turno",
   "rotations.shift.note": "Solo observación. Las alertas no cambian. SOS solo se registra.",
   "rotations.shift.history": "Historial",
-  "rotations.shift.demo": "Práctica con Alex y Sam",
   "rotations.shift.reset": "Reiniciar",
   "rotations.shift.refresh": "Actualizar",
   "rotations.shift.closed": "Fuera de turno",

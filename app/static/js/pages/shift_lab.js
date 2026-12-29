@@ -1,7 +1,10 @@
 // Pure simulation. Contacts are display-only and never enter a delivery provider.
 const shiftLab = (() => {
-    const people = ["ЛУмар", "ИГрис", "ТЛор", "РМира", "НЮкс"]
-        .map((name, i) => ({name, tg: "@sre_lab_0" + (i + 1), slack: "U-LAB-00" + (i + 1)}));
+    const roster = typeof document === "undefined" ? require("../../../services/sre_roster.json")
+        : JSON.parse(document.getElementById("sre-lab").dataset.roster);
+    const lead = roster.find(u => u.role === "manager");
+    const people = roster.filter(u => u.role === "responder")
+        .map(({name}, i) => ({name, tg: "@sre_lab_0" + (i + 1), slack: "U-LAB-00" + (i + 1)}));
     const clock = n => [Math.floor(n / 60), n % 60].map(x => String(x).padStart(2, "0")).join(":");
     const day = (date, offset) => new Date(Date.parse(date) + offset * 86400000).toISOString().slice(0, 10);
 
@@ -97,7 +100,7 @@ const shiftLab = (() => {
             e.time <= time && e.owner !== undefined ? e.owner : owner, null);
         return {p, events, messages, ownerAt};
     }
-    return {plan, run, people, day, clock};
+    return {plan, run, people, lead, day, clock};
 })();
 
 if (typeof module !== "undefined") module.exports = shiftLab;
@@ -107,7 +110,8 @@ if (typeof document !== "undefined") $(function () {
     if (!root.length) return;
     const {plan, run, people, day, clock} = shiftLab;
     const t = key => i18n.t("rotations.lab." + key);
-    const store = "incidentrelay.sre.exercise.1";
+    const store = "incidentrelay.sre.exercise.2";
+    try { localStorage.removeItem("incidentrelay.sre.exercise.1"); } catch (_) {}
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(store)) || {}; } catch (_) {}
     const settings = saved.days || {};
@@ -154,10 +158,10 @@ if (typeof document !== "undefined") $(function () {
             const caption = new Date(d).toLocaleDateString(document.documentElement.lang || "en",
                 {weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
             const card = button(week, caption, () => move(d)).attr("aria-pressed", d === date);
-            $("<strong>").text(person(item.primary).split(" ")[0]).appendTo(card);
+            $("<strong>").text(person(item.primary)).appendTo(card);
             $("<small>").text(clock(item.start)+" - "+clock(item.end)).appendTo(card);
-            $("<small>").text(clock(item.lunch)+" / "+(item.weekend ? "-" : person(item.cover).split(" ")[0])).appendTo(card);
-            $("<small>").text(item.weekend ? "" : "18:00 / "+person(item.late).split(" ")[0]).appendTo(card);
+            $("<small>").text(clock(item.lunch)+" / "+(item.weekend ? "-" : person(item.cover))).appendTo(card);
+            $("<small>").text(item.weekend ? "" : "18:00 / "+person(item.late)).appendTo(card);
         }
         const roles = row(box);
         (p.weekend ? ["primary","cover"] : ["primary","cover","late","reserve"]).forEach(key => {
@@ -221,7 +225,7 @@ if (typeof document !== "undefined") $(function () {
         for (const e of events) button(steps,clock(e.time)+" "+t(e.key),()=>{time=e.time;update();});
         const directory = $("<details>").appendTo(box);
         $("<summary>").text(t("directory")).appendTo(directory);
-        for (const u of [...people, {name:"ИЕнар / Lead",tg:"@lab_sre_manager",slack:"U-LAB-006"}]) $("<div>").text([u.name,u.tg,u.slack].join(" / ")).appendTo(directory);
+        for (const u of [...people, {name:shiftLab.lead.name+" / Lead",tg:"@lab_sre_manager",slack:"U-LAB-006"}]) $("<div>").text([u.name,u.tg,u.slack].join(" / ")).appendTo(directory);
         update();
         try { localStorage.setItem(store,JSON.stringify({days:settings,channels:options})); } catch (_) {}
     }

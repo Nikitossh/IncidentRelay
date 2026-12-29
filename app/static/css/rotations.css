@@ -528,3 +528,4 @@ body.md-theme #rotation-details-modal .details-actions {
 .sre-day > div { margin-top: 9px; border-left: 3px solid #488fff; padding-left: 7px; }
 .sre-day .sre-backup { border-color: #9980ce; }
 .sre-day .sre-cover { border-color: #19ab86; }
+#sre-lab .lab-week button, .sre-day, .sre-day > div { white-space: normal; overflow-wrap: anywhere; min-width: 0; }

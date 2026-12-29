@@ -35,7 +35,6 @@
   "rotations.shift.title": "Shift attendance",
   "rotations.shift.note": "Observation only. Paging stays unchanged. SOS only records a marker and sends no messages.",
   "rotations.shift.history": "Activity",
-  "rotations.shift.demo": "Exercise with Alex and Sam",
   "rotations.shift.reset": "Reset",
   "rotations.shift.refresh": "Refresh",
   "rotations.shift.closed": "Outside shift",

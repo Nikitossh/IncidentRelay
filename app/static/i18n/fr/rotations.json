@@ -35,7 +35,6 @@
   "rotations.shift.title": "Présence de garde",
   "rotations.shift.note": "Observation seule. Alertes inchangées. SOS sans envoi de message.",
   "rotations.shift.history": "Historique",
-  "rotations.shift.demo": "Exercice avec Alex et Sam",
   "rotations.shift.reset": "Recommencer",
   "rotations.shift.refresh": "Actualiser",
   "rotations.shift.closed": "Hors garde",

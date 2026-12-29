@@ -71,29 +71,6 @@ def transition(state, actor, expected, action, target, people, now, end, ttl=180
     return result
 
 
-def preview(actions):
-    """Replay a private exercise with simulated time, without DB writes."""
-    state = initial()
-    now = 0
-    history = []
-    people = {1: "Alex", 2: "Sam"}
-    if not isinstance(actions, list) or len(actions) > 60:
-        raise Conflict
-    for action in actions:
-        actor = state["offer"] or state["owner"] or 1
-        if action == "wait":
-            now += 1800
-        else:
-            state = transition(state, actor, 1, action, 3 - actor, people, now, 32400)
-        if state["expires"] and now >= state["expires"]:
-            state.update(offer=None, expires=None, kind=None)
-        history.append([actor, action])
-    actor = state["offer"] or state["owner"] or 1
-    options = available(state, actor, 1, now) + ["wait"] if now < 32400 else []
-    return dict(state, expected=1, planned=1, people=people, actor=actor, now=now,
-                end=32400, actions=options, history=history)
-
-
 def window(rotation, at, config):
     local = as_utc_aware(at).astimezone(ZoneInfo(rotation.timezone))
     day = local.date()

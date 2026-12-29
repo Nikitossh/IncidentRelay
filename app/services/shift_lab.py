@@ -1,6 +1,7 @@
 """Private training mailbox. No provider calls, even if chat integrations exist."""
 
 import json
+from pathlib import Path
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -11,10 +12,14 @@ from app.services.oncall import get_current_oncall_user
 from app.services.shift_management import policy, attendance
 
 
+ROSTER = json.loads(Path(__file__).with_name("sre_roster.json").read_text(encoding="utf-8"))
+LEAD = next(person["login"] for person in ROSTER if person["role"] == "manager")
+
+
 def lab_team():
     if not policy().get("preview"):
         return None
-    return Team.get_or_none(Team.slug == "sre-lab", Team.active, Team.deleted == False)  # noqa: E712
+    return Team.get_or_none(Team.slug == "sre", Team.active, Team.deleted == False)  # noqa: E712
 
 
 def roster(team):
@@ -124,7 +129,7 @@ def mailbox(team, actor, test=False):
     rows = (ShiftEvent.select().where(ShiftEvent.occurrence.startswith(f"lab:{team.id}:"))
             .order_by(ShiftEvent.created_at.desc(), ShiftEvent.id.desc()).limit(60))
     lead = (User.select().join(TeamUser).where(TeamUser.team == team, TeamUser.active,
-            TeamUser.role == "manager", User.username == "lab-ie", User.active,
+            TeamUser.role == "manager", User.username == LEAD, User.active,
             User.deleted == False).first())  # noqa: E712
     if lead:
         people[lead.id] = dict(name=f"{lead.display_name} / Lead", login=lead.username,
