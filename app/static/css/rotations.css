@@ -518,3 +518,13 @@ body.md-theme #rotation-details-modal .details-actions {
 #sre-lab .lab-log { max-height: 235px; overflow: auto; }
 #sre-lab .lab-log .lab-row { padding: 7px; border-bottom: 1px solid #8296b038; }
 #sre-lab .lab-log span { min-width: 210px; }
+
+#sre-calendar[hidden], #sre-attendance[hidden] { display: none !important; }
+#sre-attendance > div { display: grid; width: 100%; gap: 14px; }
+#sre-calendar .lab-toolbar, #shift-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+#sre-week { display: grid; grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 8px; }
+.sre-day { border: 1px solid #8191a666; padding: 10px; border-radius: 12px; }
+.sre-day.sre-today { border-color: #488fff; background: #488fff12; }
+.sre-day > div { margin-top: 9px; border-left: 3px solid #488fff; padding-left: 7px; }
+.sre-day .sre-backup { border-color: #9980ce; }
+.sre-day .sre-cover { border-color: #19ab86; }

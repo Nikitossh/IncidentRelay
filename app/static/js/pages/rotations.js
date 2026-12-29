@@ -2539,7 +2539,7 @@ $(document).on("keydown", function (event) {
 
 
 // Attendance is intentionally independent from the paging calendar.
-let shiftExercise = [];
+
 let shiftRequest = 0;
 
 function shiftLabel(key) {
@@ -2552,11 +2552,14 @@ function loadShiftSources(rotations) {
     const previous = source.val();
     const ids = source.attr("data-live").split(",");
     source.empty();
-    if (source.attr("data-preview") === "1") {
-        source.append(new Option(shiftLabel("demo"), "demo"));
-    }
-    rotations.filter(r => ids.includes(String(r.id))).forEach(r => source.append(new Option(r.name, r.id)));
-    if (previous && [...source[0].options].some(o => o.value === previous)) source.val(previous);
+    const live = rotations.filter(r => ids.includes(String(r.id)));
+    $("#sre-attendance").prop("hidden", !live.length);
+    live.forEach(r => source.append(new Option(r.name, r.id)));
+    const selected = live.find(r => String(r.id) === previous) || live.find(r => r.current_oncall);
+    if (selected) source.val(selected.id);
+    const team = live.find(r => r.team_slug === "sre-lab");
+    $("#sre-calendar").prop("hidden", !team);
+    if (team) loadDutyWeek(team.team_id, rotations);
     source.off("change.shift").on("change.shift", () => refreshShift());
     refreshShift();
 }
@@ -2564,25 +2567,24 @@ function loadShiftSources(rotations) {
 function refreshShift(command) {
     const id = $("#shift-source").val();
     const requestId = ++shiftRequest;
-    const demo = id === "demo";
+
     const status = $("#shift-status").empty();
     const buttons = $("#shift-actions").empty();
     const history = $("#shift-history").empty();
     if (!id) return;
-    const actions = command ? shiftExercise.concat(command.action) : shiftExercise;
-    const url = demo ? "/api/rotations/shift-preview" : "/api/rotations/" + id + "/attendance";
-    const payload = demo ? {actions: actions} : command;
+    const url = "/api/rotations/" + id + "/attendance";
+    const payload = command;
     function button(key, handler) {
         $("<button>", {type: "button", class: "btn"}).text(shiftLabel(key)).on("click", handler).appendTo(buttons);
     }
     function reload() {
-        if (demo) shiftExercise = [];
+
         refreshShift();
     }
     apiRequest(payload ? "POST" : "GET", url, payload, function (data) {
         if (requestId !== shiftRequest) return;
-        if (demo) shiftExercise = actions;
-        button(demo ? "reset" : "refresh", reload);
+
+        button("refresh", reload);
         if (data.active === false) {
             status.text(shiftLabel("closed"));
             return;
@@ -2592,20 +2594,63 @@ function refreshShift(command) {
             $("<div>").append($("<strong>").text(shiftLabel(label) + " "), document.createTextNode(value)).appendTo(status);
         }
         ["planned", "expected", "owner", "relief", "offer", "actor"].forEach(key => line(key, person(data[key])));
-        if (data.offer) line(data.kind, Math.ceil((data.expires - data.now) / 60) + " min");
-        line("remaining", Math.ceil((data.end - data.now) / 60) + " min");
+        if (data.offer) line(data.kind, Math.ceil((data.expires - data.now) / 60) + (document.documentElement.lang === "ru" ? " мин" : " min"));
+        line("remaining", Math.ceil((data.end - data.now) / 60) + (document.documentElement.lang === "ru" ? " мин" : " min"));
         if (data.sos != null) line("sos", shiftLabel("recorded"));
         const targets = $("<select>").attr("aria-label", shiftLabel("offer"));
         (data.targets || []).forEach(uid => targets.append(new Option(person(uid), uid)));
-        if (!demo && data.actions.includes("cover") && data.targets.length) buttons.append(targets);
+        if (data.actions.includes("cover") && data.targets.length) buttons.append(targets);
         data.actions.forEach(action => {
-            if (!demo && ["cover", "handover"].includes(action) && !data.targets.length) return;
+            if (["cover", "handover"].includes(action) && !data.targets.length) return;
             button(action, () => refreshShift({revision: data.revision, action: action, target: Number(targets.val())}));
         });
         data.history.forEach(([uid, action]) => $("<li>").text(person(uid) + " - " + shiftLabel(action)).appendTo(history));
     }, function (xhr) {
         if (requestId !== shiftRequest) return;
-        button(demo ? "reset" : "refresh", reload);
+        button("refresh", reload);
         showApiError(xhr);
+    });
+}
+
+let dutyWeekOffset = 0;
+let dutyRequest = 0;
+
+function loadDutyWeek(teamId, rotations) {
+    const requestId = ++dutyRequest;
+    const zone = "Europe/Moscow";
+    const locale = document.documentElement.lang || "en";
+    const ymd = date => date.toLocaleDateString("sv-SE", {timeZone:zone});
+    const now = new Date();
+    const monday = new Date(ymd(now)+"T09:00:00Z");
+    monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay()+6)%7 + dutyWeekOffset);
+    const day = n => new Date(+monday+n*86400000);
+    const date = d => d.toLocaleDateString(locale,{timeZone:zone,weekday:"short",day:"numeric",month:"short"});
+    const clock = d => new Date(d).toLocaleTimeString("en-GB",{timeZone:zone,hour:"2-digit",minute:"2-digit"});
+    const root = $("#sre-week").empty();
+    $("#sre-calendar-link").attr("href","/calendar?team_id="+teamId);
+    $("#sre-range").text(date(day(0))+" - "+date(day(6))+" MSK");
+    for (const [selector, delta] of [["#sre-prev",-7],["#sre-next",7]]) {
+        $(selector).off("click.week").on("click.week",()=>{
+            dutyWeekOffset+=delta;
+            loadDutyWeek(teamId,rotations);
+        });
+    }
+    const query = new URLSearchParams({team_id:teamId,start:ymd(day(0)),end:ymd(day(7))});
+    apiGet("/api/calendar?"+query, events=>{
+        if (requestId !== dutyRequest) return;
+        const backup = new Set(rotations.filter(r=>r.on_call_role==="secondary").map(r=>r.id));
+        for (let i=0;i<7;i++) {
+            const card=$("<div>",{class:"sre-day"}).toggleClass("sre-today",ymd(day(i))===ymd(now)).appendTo(root);
+            $("<strong>").text(date(day(i))).appendTo(card);
+            const items=events.filter(e=>ymd(new Date(e.start))===ymd(day(i)))
+                .sort((a,b)=>Number(backup.has(a.rotation_id))-Number(backup.has(b.rotation_id)) || Date.parse(a.start)-Date.parse(b.start));
+            for(const e of items) {
+                const reserve=backup.has(e.rotation_id);
+                const block=$("<div>").toggleClass("sre-backup",reserve).toggleClass("sre-cover",e.type==="override").appendTo(card);
+                $("<small>").text(clock(e.start)+" - "+clock(e.end)).appendTo(block);
+                $("<div>").text(e.display_name || e.username).appendTo(block);
+                if (reserve || e.type==="override") $("<small>").text(i18n.t(reserve?"rotations.lab.reserve":"rotations.lab.cover")).appendTo(block);
+            }
+        }
     });
 }

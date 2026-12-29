@@ -1,11 +1,19 @@
 <div class="first-div-page-layout page-stack">
-  {% if shift_policy and shift_policy.preview %}<section id="sre-lab"></section>{% endif %}
   {% if shift_policy %}
-  <section class="summary-card">
+  <section id="sre-calendar" class="page-stack" hidden>
+    <div class="lab-toolbar">
+      <a id="sre-calendar-link" class="btn" href="/calendar">{{ _("calendar.title") }}</a>
+      <button type="button" class="btn" id="sre-prev">-7</button>
+      <button type="button" class="btn" id="sre-next">+7</button>
+      <strong id="sre-range"></strong>
+    </div>
+    <div id="sre-week" aria-live="polite"></div>
+  </section>
+  <section class="summary-card" id="sre-attendance" hidden>
     <div class="page-stack">
       <strong>{{ _('rotations.shift.title') }}</strong>
       <div class="summary-hint">{{ _('rotations.shift.note') }}</div>
-      <select id="shift-source" data-preview="{{ 1 if shift_policy.preview else 0 }}"
+      <select id="shift-source"
               data-live="{{ (shift_policy.rotations or {}).keys()|list|join(',') }}"
               aria-label="{{ _('rotations.shift.title') }}"></select>
       <div id="shift-status" aria-live="polite"></div>
@@ -16,6 +24,12 @@
       </details>
     </div>
   </section>
+  {% endif %}
+  {% if shift_policy and shift_policy.preview %}
+  <details>
+    <summary>{{ _('rotations.lab.title') }}</summary>
+    <section id="sre-lab"></section>
+  </details>
   {% endif %}
   <div class="summary-grid">
     <div class="summary-card summary-primary">

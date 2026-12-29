@@ -1,6 +1,6 @@
 // Pure simulation. Contacts are display-only and never enter a delivery provider.
 const shiftLab = (() => {
-    const people = ["Анна Волкова", "Илья Орлов", "Вера Соколова", "Максим Белов", "Олег Миронов"]
+    const people = ["ЛУмар", "ИГрис", "ТЛор", "РМира", "НЮкс"]
         .map((name, i) => ({name, tg: "@sre_lab_0" + (i + 1), slack: "U-LAB-00" + (i + 1)}));
     const clock = n => [Math.floor(n / 60), n % 60].map(x => String(x).padStart(2, "0")).join(":");
     const day = (date, offset) => new Date(Date.parse(date) + offset * 86400000).toISOString().slice(0, 10);
@@ -221,7 +221,7 @@ if (typeof document !== "undefined") $(function () {
         for (const e of events) button(steps,clock(e.time)+" "+t(e.key),()=>{time=e.time;update();});
         const directory = $("<details>").appendTo(box);
         $("<summary>").text(t("directory")).appendTo(directory);
-        for (const u of people) $("<div>").text([u.name,u.tg,u.slack].join(" / ")).appendTo(directory);
+        for (const u of [...people, {name:"ИЕнар / Lead",tg:"@lab_sre_manager",slack:"U-LAB-006"}]) $("<div>").text([u.name,u.tg,u.slack].join(" / ")).appendTo(directory);
         update();
         try { localStorage.setItem(store,JSON.stringify({days:settings,channels:options})); } catch (_) {}
     }
@@ -232,20 +232,20 @@ if (typeof document !== "undefined") $(function () {
 if (typeof document !== "undefined") $(function () {
     const lab = $("#sre-lab");
     if (!lab.length) return;
-    const panel = $("<section>", {class:"page-stack", id:"sre-mailbox"}).insertBefore(lab).hide();
+    const panel = $("<section>", {class:"page-stack", id:"sre-mailbox"}).insertBefore(lab.closest("details")).hide();
     const label = key => i18n.t("rotations.lab." + key);
     function load(test) {
         apiRequest(test ? "POST" : "GET", "/api/rotations/shift-mailbox", test ? {} : undefined, data => {
             if (!Object.keys(data.people).length) return;
             panel.empty().show();
-            $("<strong>").text("SRE Lab / IncidentRelay / " + label("log")).appendTo(panel);
+            $("<strong>").text("SRE / IncidentRelay / " + label("log")).appendTo(panel);
             $("<div>").text(label("primary")+" / "+(data.people[data.current]?.name || label("empty"))).appendTo(panel);
             const buttons = $("<div>").appendTo(panel);
             $("<button>", {type:"button",class:"btn"}).text(shiftLabel("refresh")).on("click",()=>load(false)).appendTo(buttons);
             $("<button>", {type:"button",class:"btn"}).text(label("alert")+" / IncidentRelay").on("click",()=>load(true)).appendTo(buttons);
             const directory = $("<details>").appendTo(panel);
             $("<summary>").text(label("directory")+" / IncidentRelay").appendTo(directory);
-            Object.values(data.people).forEach(u=>$("<div>").text([u.name,u.login,u.tg,u.slack].join(" / ")).appendTo(directory));
+            Object.values(data.people).forEach(u=>$("<div>").text([u.name,u.tg,u.slack].join(" / ")).appendTo(directory));
             const log = $("<div>").css({maxHeight:"220px",overflow:"auto"}).appendTo(panel);
             data.messages.forEach(m=>{
                 const at = new Date(m.at).toLocaleString(document.documentElement.lang || "en",{timeZone:"Europe/Moscow"});

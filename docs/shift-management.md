@@ -18,9 +18,9 @@ Set INCIDENTRELAY_SHIFT_POLICY to a JSON object in the web environment. Recreate
 }
 ```
 
-Open Rotations. Preview uses two fictitious people. Check in as Alex, offer cover,
-accept as Sam, return as Alex. Then transfer and accept. Advance the clock to test expiry.
-Reset clears the exercise. No history is persisted for exercises.
+Open Rotations for the current SRE duty week. The calendar link opens the
+native team calendar. Select a scheduled rotation to check in. Expand the
+practice week for a private exercise.
 
 Rotation IDs map to one daytime window per ISO weekday in rotation time.
 Date overrides replace weekdays. End is exclusive. Use separate rotations for separate roles.

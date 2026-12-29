@@ -123,5 +123,11 @@ def mailbox(team, actor, test=False):
                level=0 if current in people else 1, detail=actor.username)
     rows = (ShiftEvent.select().where(ShiftEvent.occurrence.startswith(f"lab:{team.id}:"))
             .order_by(ShiftEvent.created_at.desc(), ShiftEvent.id.desc()).limit(60))
+    lead = (User.select().join(TeamUser).where(TeamUser.team == team, TeamUser.active,
+            TeamUser.role == "manager", User.username == "lab-ie", User.active,
+            User.deleted == False).first())  # noqa: E712
+    if lead:
+        people[lead.id] = dict(name=f"{lead.display_name} / Lead", login=lead.username,
+                               tg="@lab_sre_manager", slack="U-LAB-006")
     return dict(people=people, current=current, messages=[
         dict(json.loads(row.snapshot), at=as_utc_aware(row.created_at).isoformat()) for row in rows])
