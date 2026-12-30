@@ -1,14 +1,15 @@
-"""Optional attendance tracking. Never mutate the schedule or incident ownership."""
+"""Optional attendance tracking. Accepted coverage uses native overrides for new assignments."""
 
 import json
 import os
-from datetime import datetime, time, timedelta
+from datetime import datetime, time, timezone
 from zoneinfo import ZoneInfo
 
 from peewee import IntegrityError
 
 from app.modules.common import as_utc_aware
-from app.modules.db.models import ShiftEvent, TeamUser, User
+from app.modules.db import rotations_repo
+from app.modules.db.models import RotationOverride, ShiftEvent, TeamUser, User
 from app.services.oncall import get_current_oncall_user, get_scheduled_oncall_user
 
 
@@ -83,6 +84,37 @@ def window(rotation, at, config):
     return None
 
 
+def sync_override(rotation, at, end, state, result, action, actor, expected):
+    """The API holds the rotation lock and wraps log + override in one transaction."""
+    if action not in ("accept", "return"):
+        return
+    if expected != (state["relief"] or state["owner"]):
+        raise Conflict
+    until = datetime.fromtimestamp(end, timezone.utc).replace(tzinfo=None)
+    current = rotations_repo.get_active_override(rotation.id, at)
+    if current:
+        if current.id != state.get("override_id") or current.user_id != expected:
+            raise Conflict
+        if current.starts_at == at:
+            current.delete_instance()
+        else:
+            current.ends_at = at
+            current.save(only=[RotationOverride.ends_at])
+    elif state.get("override_id"):
+        raise Conflict
+    result.pop("override_id", None)
+    if action == "return":
+        actor = state["owner"]
+        planned = get_scheduled_oncall_user(rotation, at)
+        if planned and actor == planned.id:
+            return
+    if RotationOverride.select().where(RotationOverride.rotation == rotation,
+            RotationOverride.starts_at < until, RotationOverride.ends_at > at).exists():
+        raise Conflict
+    override = rotations_repo.create_rotation_override(rotation.id, actor, at, until, "Shift transfer")
+    result["override_id"] = override.id
+
+
 def attendance(rotation, user, at, command=None):
     config = policy().get("rotations", {}).get(str(rotation.id), {})
     period = window(rotation, at, config) if rotation.enabled else None
@@ -114,8 +146,12 @@ def attendance(rotation, user, at, command=None):
             raise Conflict
         snapshot = transition(state, actor, expected, action, target, people, now, end,
                               config.get("offer_minutes", 30) * 60)
+        from app.modules.db.transactions import write_transaction
         try:
-            ShiftEvent.create(occurrence=key, version=snapshot["version"], actor_id=actor,
+            with write_transaction():
+                if rotation.team.slug == "sre":
+                    sync_override(rotation, at, end, state, snapshot, action, actor, expected)
+                ShiftEvent.create(occurrence=key, version=snapshot["version"], actor_id=actor,
                               action=action, target_id=target, snapshot=json.dumps(snapshot), created_at=at)
         except IntegrityError as exc:
             raise Conflict from exc

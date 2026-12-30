@@ -78,6 +78,8 @@ def tick(at):
             events.extend([(instant("13:00"), "break", None), (instant("14:00"), "return", end-timedelta(minutes=1))])
         for item in RotationOverride.select().where(RotationOverride.rotation == r,
                 RotationOverride.starts_at >= start, RotationOverride.ends_at <= end):
+            if item.reason == "Shift transfer":
+                continue
             events.extend([(item.starts_at-timedelta(minutes=5), "request", item.starts_at),
                            (item.starts_at, "accept", item.starts_at), (item.ends_at, "return", item.ends_at)])
         for when, action, target in events:
@@ -118,10 +120,7 @@ def mailbox(team, actor, test=False):
     for rotation in rotations:
         effective = get_current_oncall_user(rotation, now)
         if effective:
-            state = attendance(rotation, actor, now)
-            current = state.get("relief") or state.get("owner") or effective.id
-            if state.get("expected") != state.get("planned") and not state.get("relief"):
-                current = effective.id
+            current = effective.id
             break
     if test and people:
         record(team, f"p1:{actor.id}:{now:%Y%m%d%H%M}", now, "alert", people, current,

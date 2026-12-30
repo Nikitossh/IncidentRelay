@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "Shift attendance",
-  "rotations.shift.note": "Observation only. Paging stays unchanged. SOS only records a marker and sends no messages.",
+  "rotations.shift.note": "In SRE, accepted cover and handovers change the rotation. For lunch request cover, then return. Existing incidents keep their assignees.",
   "rotations.shift.history": "Activity",
   "rotations.shift.reset": "Reset",
   "rotations.shift.refresh": "Refresh",

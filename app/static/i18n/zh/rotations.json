@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "值班确认",
-  "rotations.shift.note": "仅观察。告警路由不变。SOS 仅记录，不发送消息。",
+  "rotations.shift.note": "SRE 接受替班或交班后更新排班。午餐时请求替班，回来后确认返回。已有事件的负责人保持不变。",
   "rotations.shift.history": "操作记录",
   "rotations.shift.reset": "重置",
   "rotations.shift.refresh": "刷新",

@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "Présence de garde",
-  "rotations.shift.note": "Observation seule. Alertes inchangées. SOS sans envoi de message.",
+  "rotations.shift.note": "Dans SRE, le relais accepté modifie la garde. Demandez un relais pour le repas puis indiquez votre retour. Les incidents ouverts restent attribués.",
   "rotations.shift.history": "Historique",
   "rotations.shift.reset": "Recommencer",
   "rotations.shift.refresh": "Actualiser",

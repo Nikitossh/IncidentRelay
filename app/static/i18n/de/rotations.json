@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "Schichtbestätigung",
-  "rotations.shift.note": "Nur Beobachtung. Alarmierung unverändert. SOS wird nur protokolliert.",
+  "rotations.shift.note": "In SRE ändert eine angenommene Vertretung den Dienst. Für die Pause Vertretung anfragen und Rückkehr melden. Offene Vorfälle bleiben zugewiesen.",
   "rotations.shift.history": "Verlauf",
   "rotations.shift.reset": "Zurücksetzen",
   "rotations.shift.refresh": "Aktualisieren",

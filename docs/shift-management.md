@@ -30,8 +30,7 @@ Temporary relief ends on explicit return. Refresh to see changes by another user
 A stale revision receives HTTP 409. Recorded events remain in the database.
 Changing a window or role starts a separate history. Review active shifts before editing.
 
-Attendance does not change paging, open incidents or permissions.
-SOS records a marker only. There are no chat deliveries or automatic missed-shift alerts.
+In SRE, accepting a transfer writes a native rotation override ending at the shift boundary. Returning ends the temporary override. Existing incidents and permissions remain unchanged. Other teams retain observation mode.
 
 ## Five-person SRE exercise
 
@@ -66,8 +65,7 @@ escalation includes the infrastructure lead. The mailbox shows 60 recent
 events, shared by team members. Refresh to see updates.
 
 Use the actual rotation selector to check in, offer or accept cover, hand over
-or return. Calendar overrides control scheduled lunch relief. A manual cover
-takes precedence for simulated P1. The browser time slider remains a separate
+or return. Use the same temporary cover for lunch or any other absence. Manager overrides are protected against overlapping requests. The browser time slider remains a separate
 private rehearsal and never edits the shared calendar.
 
 ## Rebuilding the training team
@@ -77,5 +75,4 @@ responders in calendar order and one manager outside the rotation.
 Call app.services.sre_seed.seed(owner, passwords, today) inside a transaction
 on an empty SRE namespace. Supply credentials from a secret manager, keyed
 by login. Apply the returned policy to both web and scheduler. The initializer
-does not delete an existing team. Call extend(team, today) daily to maintain
-the six-week coverage horizon.
+does not delete an existing team. Random lunch times are only used by the private browser rehearsal.

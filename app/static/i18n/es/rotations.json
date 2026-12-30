@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "Asistencia al turno",
-  "rotations.shift.note": "Solo observación. Las alertas no cambian. SOS solo se registra.",
+  "rotations.shift.note": "En SRE, aceptar el relevo modifica la guardia. Para comer, pide relevo y confirma tu vuelta. Los incidentes abiertos conservan su responsable.",
   "rotations.shift.history": "Historial",
   "rotations.shift.reset": "Reiniciar",
   "rotations.shift.refresh": "Actualizar",

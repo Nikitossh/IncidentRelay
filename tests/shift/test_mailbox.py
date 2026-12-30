@@ -33,7 +33,7 @@ def test_private_mailbox(client, monkeypatch):
 
 
 def test_sre_seed(db):
-    from app.services.sre_seed import ROSTER, seed, extend
+    from app.services.sre_seed import ROSTER, seed
     from app.modules.db.models import RotationOverride, Rotation
     from app.services.oncall import get_current_oncall_user
 
@@ -41,10 +41,9 @@ def test_sre_seed(db):
     with db.atomic() as tx:
         team, config = seed(create_user(), {p["login"]: "test-only" for p in ROSTER}, today)
         assert len(config["rotations"]) == 3
-        assert extend(team, today) == 0
-        assert RotationOverride.select().join(Rotation).where(Rotation.team == team).count() == 30
+        assert RotationOverride.select().join(Rotation).where(Rotation.team == team).count() == 0
         assert ["".join(w[0] for w in r["name"].split()) for r in ROSTER] == [
             "ЛУ", "ИГ", "ТЛ", "РМ", "НЮ", "ИЕ"]
         day = Rotation.get_by_id(int(next(iter(config["rotations"]))))
-        assert get_current_oncall_user(day, datetime(2026, 12, 30, 9, 15)).username == "sre-rm"
+        assert get_current_oncall_user(day, datetime(2026, 12, 30, 9, 15)).username == "sre-tl"
         tx.rollback()

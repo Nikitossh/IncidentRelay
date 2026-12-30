@@ -33,7 +33,7 @@
   "rotations.lab.tg": "Telegram",
   "rotations.lab.slack": "Slack",
   "rotations.shift.title": "Подтверждение дежурства",
-  "rotations.shift.note": "Режим наблюдения. Маршрут оповещений прежний. SOS только ставит отметку, сообщения не отправляются.",
+  "rotations.shift.note": "В SRE подмена и передача действуют после принятия. Для обеда запросите подмену, затем нажмите «Вернуться». Открытые инциденты сохраняют ответственных.",
   "rotations.shift.history": "История действий",
   "rotations.shift.reset": "Начать заново",
   "rotations.shift.refresh": "Обновить",
