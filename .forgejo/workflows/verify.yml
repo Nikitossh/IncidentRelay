@@ -1,0 +1,54 @@
+name: IncidentRelay checks
+on:
+  push:
+    branches: [pilot, ops/forgejo-checks]
+  workflow_dispatch:
+jobs:
+  verify:
+    name: Verify
+    runs-on: k8s-amd64
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: sh
+    steps:
+      - name: Checkout the requested commit
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          auth=$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 | tr -d '\n')
+          git init -q .
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch -q --depth=1 \
+            "http://forgejo.forgejo.svc/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check in temporary containers
+        env:
+          DOCKER_HOST: tcp://localhost:2375
+          PY_IMAGE: ${{ vars.PYTHON_IMG }}
+          NODE_IMAGE: ${{ vars.NODE_IMG }}
+          EGRESS: ${{ vars.EGRESS_URL }}
+        run: |
+          set -eu
+          work=incidentrelay-ci-$GITHUB_RUN_ID
+          cleanup() {
+            docker rm -fv "$work" >/dev/null 2>&1 || true
+            docker volume rm "$work" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          docker volume create "$work" >/dev/null
+          git archive HEAD | docker run --name "$work" --rm --network none -i -v "$work:/src" -w /src "$PY_IMAGE" tar xf -
+          run() {
+            docker run --name "$work" --rm --memory 1400m --cpus=1.5 -v "$work:/src" -w /src "$@"
+          }
+          run --network none "$NODE_IMAGE" sh -ec 'node --check app/static/js/pages/rotations.js && node tests/shift/lab.cjs'
+          run -e https_proxy="$EGRESS" -e http_proxy="$EGRESS" "$PY_IMAGE" python -m pip install --disable-pip-version-check --target /src/.ci-python -r requirements.txt -r requirements-dev.txt
+          run --network none -e PYTHONPATH=/src/.ci-python -e INCIDENTRELAY_CONFIG_FILE=/src/tests/incidentrelay.test.conf "$PY_IMAGE" sh -ec '
+            mkdir -p tests/.tmp logs
+            python manage.py migrate
+            python -m app.check_schema
+            python tools/check_i18n.py
+            python -m pytest -q tests/test_rotation_layer_member_periods.py tests/rbac tests/shift
+          '
+          git archive HEAD | docker build --build-arg https_proxy="$EGRESS" --build-arg http_proxy="$EGRESS" -f docker/Dockerfile - >/dev/null
