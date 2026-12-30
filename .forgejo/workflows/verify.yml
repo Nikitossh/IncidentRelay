@@ -51,4 +51,8 @@ jobs:
             python tools/check_i18n.py
             python -m pytest -q tests/test_rotation_layer_member_periods.py tests/rbac tests/shift
           '
+          base=$(awk '/^FROM / {print $2; exit}' docker/Dockerfile)
+          if ! docker image inspect "$base" >/dev/null 2>&1; then
+            docker pull "$base" || { sleep 8; docker pull "$base"; }
+          fi
           git archive HEAD | docker build --build-arg https_proxy="$EGRESS" --build-arg http_proxy="$EGRESS" -f docker/Dockerfile - >/dev/null
