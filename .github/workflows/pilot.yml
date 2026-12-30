@@ -21,6 +21,5 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: mkdir -p tests/.tmp logs && python manage.py migrate && python -m app.check_schema
       - run: python tools/check_i18n.py && node --check app/static/js/pages/rotations.js
-      - run: node tests/shift/lab.cjs
       - run: python -m pytest -q tests/test_rotation_layer_member_periods.py tests/rbac tests/shift
       - run: docker build -f docker/Dockerfile -t incidentrelay:pilot .

@@ -149,18 +149,11 @@ def attendance(rotation, user, at, command=None):
         from app.modules.db.transactions import write_transaction
         try:
             with write_transaction():
-                if rotation.team.slug == "sre":
-                    sync_override(rotation, at, end, state, snapshot, action, actor, expected)
+                sync_override(rotation, at, end, state, snapshot, action, actor, expected)
                 ShiftEvent.create(occurrence=key, version=snapshot["version"], actor_id=actor,
                               action=action, target_id=target, snapshot=json.dumps(snapshot), created_at=at)
         except IntegrityError as exc:
             raise Conflict from exc
-        from app.services import shift_lab
-        team = shift_lab.lab_team()
-        if team and rotation.team_id == team.id:
-            _, directory = shift_lab.roster(team)
-            shift_lab.record(team, revision, at, action, directory, target,
-                             level=int(action == "sos"), detail=people[actor])
         return attendance(rotation, user, at)
     options = available(state, actor, expected, now)
     if state["expires"] and now >= state["expires"]:

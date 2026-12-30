@@ -43,9 +43,8 @@ def test_lifecycle(db, monkeypatch, slug):
         shifts.attendance(rotation, a, at, confirm)
     for actor, action in [(a, "cover"), (b, "accept"), (a, "return"), (a, "handover"), (b, "accept")]:
         state = shifts.attendance(rotation, actor, at, dict(revision=state["revision"], action=action, target=b.id))
-        if slug == "sre":
-            assert state["expected"] == (state["relief"] or state["owner"])
+        assert state["expected"] == (state["relief"] or state["owner"])
         if action == "return":
             assert state["owner"] == a.id and not state["relief"]
-    assert state["owner"] == b.id and state["expected"] == (b.id if slug == "sre" else a.id)
+    assert state["owner"] == b.id and state["expected"] == b.id
     assert not shifts.attendance(rotation, a, at + timedelta(hours=9))["active"]

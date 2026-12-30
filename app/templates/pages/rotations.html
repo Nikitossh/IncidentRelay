@@ -1,21 +1,13 @@
 <div class="first-div-page-layout page-stack">
   {% if shift_policy %}
-  <section id="sre-calendar" class="page-stack" hidden>
-    <div class="lab-toolbar">
-      <a id="sre-calendar-link" class="btn" href="/calendar">{{ _("calendar.title") }}</a>
-      <button type="button" class="btn" id="sre-prev">-7</button>
-      <button type="button" class="btn" id="sre-next">+7</button>
-      <strong id="sre-range"></strong>
-    </div>
-    <div id="sre-week" aria-live="polite"></div>
-  </section>
-  <section class="summary-card" id="sre-attendance" hidden>
+  <section class="summary-card" id="shift-attendance" hidden>
     <div class="page-stack">
       <strong>{{ _('rotations.shift.title') }}</strong>
       <div class="summary-hint">{{ _('rotations.shift.note') }}</div>
       <select id="shift-source"
               data-live="{{ (shift_policy.rotations or {}).keys()|list|join(',') }}"
               aria-label="{{ _('rotations.shift.title') }}"></select>
+      <a id="shift-calendar" href="/calendar">{{ _("calendar.title") }}</a>
       <div id="shift-status" aria-live="polite"></div>
       <div id="shift-actions"></div>
       <details>
@@ -24,12 +16,6 @@
       </details>
     </div>
   </section>
-  {% endif %}
-  {% if shift_policy and shift_policy.preview %}
-  <details>
-    <summary>{{ _('rotations.lab.title') }}</summary>
-    <section id="sre-lab" data-roster='{{ training_roster|tojson }}' ></section>
-  </details>
   {% endif %}
   <div class="summary-grid">
     <div class="summary-card summary-primary">

@@ -179,7 +179,6 @@ def app_page(alert_id=None, incident_id=None, change_uid=None):
     if normalized_path == "/admin/audit-log" and not can_read_audit_logs(user):
         abort(403)
 
-    from app.services.shift_lab import ROSTER
     from app.services.shift_management import policy
 
     priorities = {priority.slug: priority.name for priority in incidents_repo.read_priority_catalog()}
@@ -187,7 +186,6 @@ def app_page(alert_id=None, incident_id=None, change_uid=None):
         "index.html",
         advanced_settings=ADVANCED_SETTINGS if user.is_admin else {},
         shift_policy=policy(),
-        training_roster=ROSTER,
         initial_page=request.path,
         open_p1_enabled="p1" in priorities,
         alert_priorities=priorities,

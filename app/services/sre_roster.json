@@ -1,8 +1,0 @@
-[
-  {"login":"sre-lu","name":"Ловкий Уж","role":"responder"},
-  {"login":"sre-ig","name":"Искристый Грифон","role":"responder"},
-  {"login":"sre-tl","name":"Тихий Лис","role":"responder"},
-  {"login":"sre-rm","name":"Рыжий Медведь","role":"responder"},
-  {"login":"sre-nyu","name":"Ночной Юрок","role":"responder"},
-  {"login":"sre-ie","name":"Игривый Енот","role":"manager"}
-]

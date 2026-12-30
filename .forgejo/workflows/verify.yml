@@ -42,7 +42,7 @@ jobs:
           run() {
             docker run --name "$work" --rm --memory 1400m --cpus=1.5 -v "$work:/src" -w /src "$@"
           }
-          run --network none "$NODE_IMAGE" sh -ec 'node --check app/static/js/pages/rotations.js && node tests/shift/lab.cjs'
+          run --network none "$NODE_IMAGE" sh -ec 'node --check app/static/js/pages/rotations.js'
           run -e https_proxy="$EGRESS" -e http_proxy="$EGRESS" "$PY_IMAGE" python -m pip install --disable-pip-version-check --target /src/.ci-python -r requirements.txt -r requirements-dev.txt
           run --network none -e PYTHONPATH=/src/.ci-python -e INCIDENTRELAY_CONFIG_FILE=/src/tests/incidentrelay.test.conf "$PY_IMAGE" sh -ec '
             mkdir -p tests/.tmp logs
